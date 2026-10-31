@@ -92,6 +92,7 @@ export class AuthService {
             sub: user.id,
             email: user.email,
             role: user.role,
+            hasProfile: !!user.profile,
             hasBusinessProfile: !!user.businessProfile,
         };
 
