@@ -1,4 +1,8 @@
-import { NotFoundException, ValidationPipe } from '@nestjs/common';
+import {
+  BadRequestException,
+  NotFoundException,
+  ValidationPipe,
+} from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { WeddingAttendance } from '@prisma/client';
 import { PrismaService } from 'src/prisma/prisma.service';
@@ -74,9 +78,57 @@ describe('WeddingRsvpsService', () => {
         attendance: WeddingAttendance.TIDAK_HADIR,
         guestCount: 0,
         message: 'Maaf tidak bisa hadir, selamat berbahagia!',
+        gifUrl: null,
       },
     });
     expect(result.guestCount).toBe(0);
+  });
+
+  it('should accept valid http/https gifUrl and allow GIF-only wishes', async () => {
+    const pipe = new ValidationPipe({ whitelist: true, transform: true });
+    const dto = await pipe.transform(
+      {
+        fullName: 'Rina',
+        attendance: 'Hadir',
+        guestCount: 1,
+        message: '',
+        gifUrl: '  https://media.tenor.com/example.gif  ',
+      },
+      { type: 'body', metatype: CreateWeddingRsvpDto },
+    );
+
+    expect(dto.gifUrl).toBe('https://media.tenor.com/example.gif');
+
+    mockPrisma.weddingRsvp.create.mockResolvedValue({
+      id: 'rsvp-gif',
+      fullName: 'Rina',
+      attendance: WeddingAttendance.HADIR,
+      guestCount: 1,
+      message: '',
+      gifUrl: 'https://media.tenor.com/example.gif',
+    });
+
+    const created = await service.create(dto);
+    expect(created.gifUrl).toBe('https://media.tenor.com/example.gif');
+
+    await expect(
+      pipe.transform(
+        {
+          fullName: 'Rina',
+          gifUrl: 'javascript:alert(1)',
+        },
+        { type: 'body', metatype: CreateWeddingRsvpDto },
+      ),
+    ).rejects.toThrow();
+  });
+
+  it('should reject RSVP when both message and gifUrl are empty', async () => {
+    await expect(
+      service.create({
+        fullName: 'Tasya',
+        message: '   ',
+      }),
+    ).rejects.toThrow(BadRequestException);
   });
 
   it('should return paginated RSVPs and attendance summary', async () => {

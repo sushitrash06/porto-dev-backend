@@ -5,6 +5,7 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
+  IsUrl,
   Max,
   MaxLength,
   Min,
@@ -98,14 +99,32 @@ export class CreateWeddingRsvpDto {
   @Max(20)
   guestCount?: number;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     example:
       'Selamat menempuh hidup baru Azka & Yuditia! Semoga sakinah, mawaddah, warahmah...',
-    description: 'Ucapan & doa restu untuk kedua mempelai',
+    description:
+      'Ucapan & doa restu untuk kedua mempelai (wajib diisi jika tidak memilih GIF)',
   })
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @IsOptional()
   @IsString()
-  @IsNotEmpty({ message: 'Ucapan & doa restu wajib diisi' })
   @MaxLength(1000)
-  message: string;
+  message?: string;
+
+  @ApiPropertyOptional({
+    example: 'https://media.giphy.com/media/3oz8xAFtqoOUUrsh7W/giphy.gif',
+    description: 'URL GIF dari internet (http/https), opsional',
+  })
+  @Transform(({ value }) => {
+    if (typeof value !== 'string') return value;
+    const trimmed = value.trim();
+    return trimmed === '' ? undefined : trimmed;
+  })
+  @IsOptional()
+  @IsUrl(
+    { protocols: ['http', 'https'], require_protocol: true },
+    { message: 'Link GIF harus berupa URL http/https yang valid' },
+  )
+  @MaxLength(500)
+  gifUrl?: string;
 }

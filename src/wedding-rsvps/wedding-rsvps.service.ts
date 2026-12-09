@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { Prisma, WeddingAttendance } from '@prisma/client';
 import { PrismaService } from 'src/prisma/prisma.service';
 import {
@@ -20,6 +24,15 @@ export class WeddingRsvpsService {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(dto: CreateWeddingRsvpDto) {
+    const message = dto.message?.trim() ?? '';
+    const gifUrl = dto.gifUrl?.trim() || null;
+
+    if (!message && !gifUrl) {
+      throw new BadRequestException(
+        'Ucapan & doa restu wajib diisi jika tidak memilih GIF',
+      );
+    }
+
     const attendance = dto.attendance ?? WeddingAttendance.HADIR;
     const defaultGuestCount =
       attendance === WeddingAttendance.TIDAK_HADIR ? 0 : 1;
@@ -29,7 +42,8 @@ export class WeddingRsvpsService {
         fullName: dto.fullName,
         attendance,
         guestCount: dto.guestCount ?? defaultGuestCount,
-        message: dto.message,
+        message,
+        gifUrl,
       },
     });
   }
@@ -154,6 +168,7 @@ export class WeddingRsvpsService {
         ...(dto.attendance !== undefined && { attendance: dto.attendance }),
         ...(dto.guestCount !== undefined && { guestCount: dto.guestCount }),
         ...(dto.message !== undefined && { message: dto.message }),
+        ...(dto.gifUrl !== undefined && { gifUrl: dto.gifUrl || null }),
         ...(dto.isVisible !== undefined && { isVisible: dto.isVisible }),
       },
     });

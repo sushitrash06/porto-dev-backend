@@ -297,6 +297,7 @@ model WeddingRsvp {
   attendance WeddingAttendance @default(HADIR)
   guestCount Int               @default(1)
   message    String            @db.Text
+  gifUrl     String?
 
   isVisible  Boolean           @default(true)
 
