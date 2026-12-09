@@ -19,6 +19,7 @@ import { BusinessProjectsModule } from './business-projects/business-projects.mo
 import { EmailModule } from './email/email.module';
 import { TemplatesModule } from './templates/templates.module';
 import { AnalyticsModule } from './analytics/analytics.module';
+import { WeddingRsvpsModule } from './wedding-rsvps/wedding-rsvps.module';
 
 @Module({
   imports: [
@@ -40,6 +41,7 @@ import { AnalyticsModule } from './analytics/analytics.module';
     BusinessProjectsModule,
     TemplatesModule,
     AnalyticsModule,
+    WeddingRsvpsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

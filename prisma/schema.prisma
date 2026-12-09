@@ -281,3 +281,28 @@ model AnalyticsEvent {
   @@index([userId, eventType, createdAt])
   @@index([userId, createdAt])
 }
+
+// ─── Wedding RSVP & Ucapan Models ─────────────────────────────────────────────
+
+enum WeddingAttendance {
+  HADIR
+  TIDAK_HADIR
+  RAGU
+}
+
+model WeddingRsvp {
+  id         String            @id @default(uuid())
+
+  fullName   String
+  attendance WeddingAttendance @default(HADIR)
+  guestCount Int               @default(1)
+  message    String            @db.Text
+
+  isVisible  Boolean           @default(true)
+
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+
+  @@index([attendance, isVisible])
+  @@index([createdAt])
+}
