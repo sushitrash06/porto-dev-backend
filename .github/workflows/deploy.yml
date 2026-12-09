@@ -58,9 +58,12 @@ jobs:
             git fetch origin master
             git reset --hard origin/master
 
-            # 4. Install & Build
-            echo "📦 Build NestJS..."
+            # 4. Install, Prisma Sync & Build
+            echo "📦 Install dependencies & sync Prisma..."
             npm install
+            npx prisma generate
+            npx prisma db push --skip-generate
+            echo "🔨 Build NestJS..."
             npm run build
 
             # 5. Restart PM2
